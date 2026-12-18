@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unotel selvbetjening – prototype v2</title>
+<style>
+:root{
+  --ink:#111; --ink2:#555; --ink3:#8a8a8a; --line:#e4e2df; --bg:#f6f5f3; --card:#fff;
+  --brand:#c8302c; --ok:#1f7a4a; --okbg:#e3f3ea; --warn:#8a5a00; --warnbg:#fff4d6;
+  --risk:#a3201c; --riskbg:#fbe5e3; --off:#6b6b6b; --offbg:#efeeec; --r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#e9e7e4;font-size:15px;line-height:1.45}
+.top{position:sticky;top:0;z-index:20;background:#e9e7e4;padding:12px 16px 8px;display:flex;gap:8px;justify-content:center}
+.seg{display:flex;background:#d9d6d2;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-weight:600;color:#444;cursor:pointer}
+.seg button.on{background:#111;color:#fff}
+.wrap{display:flex;justify-content:center;padding:8px 12px 40px}
+.phone{width:100%;max-width:400px;background:var(--bg);border-radius:28px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12);min-height:780px}
+@media (max-width:440px){.phone{border-radius:0;box-shadow:none}.wrap{padding:0}}
+header.app{background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.5px;color:var(--brand);font-size:20px}
+.logo b{border:2.5px solid var(--brand);border-radius:6px;padding:0 6px;font-size:16px}
+.hicons{display:flex;gap:12px;align-items:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.mainnav{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.mainnav button,.subnav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#333}
+.mainnav button.on,.subnav button.on{background:#111;color:#fff;border-color:#111}
+.subnav{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.subnav::-webkit-scrollbar,.mainnav::-webkit-scrollbar{display:none}
+.screen{display:none;padding:16px 0 24px}
+.screen.on{display:block}
+h1{font-size:26px;margin:4px 16px 14px;letter-spacing:-.3px}
+h2{font-size:17px;margin:22px 16px 10px}
+.card{background:var(--card);border-radius:var(--r);margin:0 16px 12px;padding:16px;border:1px solid #eeece9}
+.sub{font-size:13px;color:var(--ink2)}
+.muted{color:var(--ink3);font-size:13px}
+.big{font-size:22px;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.c-ok{background:var(--okbg);color:var(--ok)} .c-off{background:var(--offbg);color:var(--off)}
+.c-warn{background:var(--warnbg);color:var(--warn)} .c-offer{background:#fff;color:#111;border:1px solid #111}
+.btn{display:block;width:100%;border-radius:999px;padding:12px;font:inherit;font-weight:700;text-align:center;cursor:pointer;margin-top:12px}
+.btn-p{background:#111;color:#fff;border:2px solid #111}
+.btn-s{background:#fff;color:#111;border:2px solid #111}
+.btn[disabled]{background:var(--offbg);border-color:var(--offbg);color:var(--ink3);cursor:not-allowed}
+.btnrow{display:flex;gap:8px}.btnrow .btn{margin-top:12px}
+.bar{height:8px;background:#e7e5e2;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#111;border-radius:99px}
+.svc{padding:12px 0;border-top:1px solid var(--line)}.svc:first-of-type{border-top:0}
+.svc .t{font-weight:600}
+.sw{position:relative;width:46px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#cfccc8;border-radius:99px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+span{background:#111}.sw input:checked+span:before{transform:translateX(18px)}
+.state{font-size:12px;font-weight:700;min-width:30px;text-align:right}
+details{margin-top:4px}details summary{font-size:13px;color:var(--ink2);cursor:pointer;list-style:none}
+details summary::before{content:"ⓘ  "}details p{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.alert{border-radius:12px;padding:12px 14px;font-size:14px;margin:0 16px 12px}
+.a-warn{background:var(--warnbg);color:#4d3600}.a-risk{background:var(--riskbg);color:#5c1210}
+.a-info{background:#eef1f6;color:#23324d}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}.kv .r{text-align:right;font-weight:600}
+table.pr{width:100%;border-collapse:collapse;font-size:14px}
+table.pr td{padding:9px 0;border-top:1px solid var(--line)}table.pr td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+table.pr tr:first-child td{border-top:0}
+select,input[type=text],input[type=email],input[type=tel],input[type=password]{width:100%;padding:12px;border:1.5px solid #cfccc8;border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.radio{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #cfccc8;border-radius:12px;padding:12px;margin-top:8px;cursor:pointer}
+.radio.sel{border-color:#111;box-shadow:inset 0 0 0 1px #111}
+.pay{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.pay:first-child{border-top:0}.pay .dl{border:1px solid #cfccc8;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:600;background:#fff;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheet.on{display:flex}
+.sheet .in{background:#fff;width:100%;max-width:400px;border-radius:20px 20px 0 0;padding:20px 18px 28px;max-height:90vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.x{float:right;border:0;background:none;font-size:22px;cursor:pointer;line-height:1}
+.feedback{background:#f1e3de;border-radius:var(--r);margin:20px 16px 0;padding:18px}
+.feedback h3{margin:0 0 6px}
+.note{font-size:11px;color:var(--ink3);text-align:center;margin:18px 16px 0}
+
+.doc{max-width:860px;margin:0 auto;background:#fff;border-radius:20px;padding:28px 26px 36px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+@media (max-width:440px){.doc{border-radius:0;padding:20px 16px}}
+.doc h1{margin:0 0 6px;font-size:26px}.doc h2{margin:28px 0 10px;font-size:19px}
+.doc p{margin:6px 0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.sum div{border-radius:14px;padding:12px}.sum b{display:block;font-size:26px}
+.f{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.f .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.f .area{font-size:12px;color:var(--ink2);font-weight:600}
+.f .own{margin-left:auto;font-size:12px;color:var(--ink2)}
+.f p{font-size:14px;margin:4px 0}
+.p1{background:var(--riskbg);color:var(--risk)}.p2{background:var(--warnbg);color:var(--warn)}.p3{background:var(--offbg);color:var(--off)}
+.doc table{width:100%;border-collapse:collapse;font-size:14px}.doc th,.doc td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc th{font-size:12px;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+
+<!-- ===================== PROTOTYPE ===================== -->
+<div class="wrap" id="proto"><div class="phone">
+  <header class="app">
+    <div class="logo"><b>1</b>UNOTEL</div>
+    <div class="hicons"><span aria-label="Kurv">🛒</span><div class="avatar">MJ</div><span aria-label="Menu">☰</span></div>
+  </header>
+  <nav class="mainnav" id="mainnav">
+    <button class="on" data-main="abon">Abonnement</button>
+    <button data-main="betaling">Betaling</button>
+    <button data-main="profil">Profil</button>
+  </nav>
+
+  <!-- ABONNEMENT -->
+  <section class="screen on" id="m-abon">
+    <div class="card" style="margin-top:2px">
+      <div class="row"><span class="chip c-ok">Aktiv</span><span class="muted">← Alle abonnementer</span></div>
+      <div class="sub" style="margin-top:10px">Fri tale og 50 GB inkl. 5G · Friends and Family</div>
+      <div class="big" style="margin-top:2px">Mads Jensen ✎</div>
+      <div class="kv" style="margin-top:10px"><span class="sub">Telefonnummer</span><span class="r">12 34 56 78</span><span class="sub">Pris</span><span class="r">50,00 kr./md.</span></div>
+    </div>
+    <div class="subnav" id="subnav">
+      <button class="on" data-sub="overblik">Overblik</button>
+      <button data-sub="forbrug">Forbrug</button>
+      <button data-sub="tilkob">Tilkøb</button>
+      <button data-sub="udland">Udlandspriser</button>
+    </div>
+
+    <!-- Overblik -->
+    <div class="sub-s" id="s-overblik">
+      <div class="alert a-warn">⚠ <b>Dataspærring i udlandet er slået fra.</b> Uden for EU/EØS kan data koste op til 90,00 kr./MB. <a href="#" data-goto="spaerring">Slå spærring til</a></div>
+      <div class="card">
+        <b>Det er inkluderet</b>
+        <div class="kv" style="margin-top:8px">
+          <span>Tale og SMS/MMS i Danmark</span><span class="r">Fri</span>
+          <span>Data i Danmark</span><span class="r">50 GB</span>
+          <span>Data i EU/EØS</span><span class="r">20 GB</span>
+          <span>Netværk</span><span class="r">5G</span>
+        </div>
+        <button class="btn btn-s" data-sheet="sh-skiftabon">Skift abonnement</button>
+      </div>
+
+      <h2>SIM-kort</h2>
+      <div class="card">
+        <div class="row"><div><div class="t" style="font-weight:600">Fysisk SIM</div><div class="muted">Aktivt</div></div><span class="chip c-ok">Aktiv</span></div>
+        <details><summary>Vis PIN, PUK og SIM-kortnummer</summary><p>PIN: ••••  ·  PUK: ••••••••  ·  SIM: ••••••••••••4821<br>Koderne vises først efter ny bekræftelse med MitID.</p></details>
+        <div class="btnrow"><button class="btn btn-s" data-sheet="sh-skiftsim">Skift til eSIM</button><button class="btn btn-s" data-sheet="sh-spaer">Spær SIM</button></div>
+      </div>
+
+      <h2 id="spaerring">Spærringer</h2>
+      <div class="card" id="spaer-list"></div>
+
+      <h2>Tjenester</h2>
+      <div class="card" id="tjen-list"></div>
+
+      <h2>Telefonbog og 118</h2>
+      <div class="card">
+        <div class="row"><div><div style="font-weight:600">Hemmeligt nummer og adresse</div><div class="muted">Hverken nummer eller adresse vises på 118 og i telefonbøger</div></div></div>
+        <button class="btn btn-s" data-sheet="sh-tlfbog">Skift visning</button>
+      </div>
+    </div>
+
+    <!-- Forbrug -->
+    <div class="sub-s" id="s-forbrug" hidden>
+      <div class="card">
+        <label class="f" style="margin-top:0">Periode</label>
+        <select><option>December 2026 (indtil i dag)</option><option>November 2026</option><option>Oktober 2026</option></select>
+        <div class="row" style="margin-top:14px"><span>Samlet i december</span><span class="big">50,00 kr.</span></div>
+        <div class="muted">Abonnement 50,00 kr. + forbrug uden for abonnementet 0,00 kr.</div>
+      </div>
+      <h2>Data</h2>
+      <div class="card">
+        <div class="row"><b>Danmark</b><span><b>12,7 GB</b> <span class="muted">af 50 GB</span></span></div>
+        <div class="bar"><i style="width:25.4%"></i></div>
+        <div class="muted" style="margin-top:4px">37,3 GB tilbage · nulstilles 1. januar</div>
+        <div class="row" style="margin-top:16px"><b>EU/EØS</b><span><b>0 GB</b> <span class="muted">af 20 GB</span></span></div>
+        <div class="bar"><i style="width:0"></i></div>
+        <div class="muted" style="margin-top:4px">Trækkes også fra dine 50 GB i Danmark</div>
+        <div class="row" style="margin-top:16px"><b>Uden for EU/EØS</b><span><b>0 MB</b> <span class="muted">· 0,00 kr.</span></span></div>
+      </div>
+      <h2>Tale og beskeder</h2>
+      <div class="card">
+        <table class="pr">
+          <tr><td>Opkald i Danmark</td><td>1 t 19 min · Fri</td></tr>
+          <tr><td>Opkald til og i udlandet</td><td>0 min · 0,00 kr.</td></tr>
+          <tr><td>SMS</td><td>11 stk. · Fri</td></tr>
+          <tr><td>MMS</td><td>0 stk. · Fri</td></tr>
+          <tr><td>Køb via mobilregning</td><td>0 stk. · 0,00 kr.</td></tr>
+        </table>
+        <button class="btn btn-s" data-sheet="sh-spec">Se specifikation</button>
+      </div>
+    </div>
+
+    <!-- Tilkøb -->
+    <div class="sub-s" id="s-tilkob" hidden>
+      <h2 style="margin-top:4px">Dine tilkøb</h2>
+      <div class="card"><div class="row"><div><b>5G</b><div class="muted">Inkluderet i abonnementet</div></div><span class="chip c-ok">Aktiv</span></div></div>
+      <h2>Flere tilkøb til dit abonnement</h2>
+      <div class="card">
+        <span class="chip c-offer">Kan tilkøbes</span>
+        <div style="font-weight:700;font-size:17px;margin-top:8px">20 GB ekstra data</div>
+        <p class="sub">Til brug i Danmark og EU/EØS. Udløber ved månedsskifte.</p>
+        <div class="row"><span class="big">49,00 kr.</span><span class="muted">engangsbeløb</span></div>
+        <button class="btn btn-p">Køb 20 GB</button>
+      </div>
+      <div class="card">
+        <span class="chip c-offer">Kan tilkøbes</span>
+        <div style="font-weight:700;font-size:17px;margin-top:8px">eSIM til dit smartwatch</div>
+        <p class="sub">Ring, skriv og stream fra uret uden mobilen i lommen.</p>
+        <div class="row"><span class="big">29,00 kr.</span><span class="muted">pr. måned</span></div>
+        <button class="btn btn-p">Tilføj til abonnement</button>
+      </div>
+      <div class="card">
+        <span class="chip c-offer">Kan tilkøbes</span>
+        <div style="font-weight:700;font-size:17px;margin-top:8px">Datadelingskort</div>
+        <p class="sub">Del data fra dit abonnement med en tablet eller router.</p>
+        <div class="row"><span class="big">29,00 kr.</span><span class="muted">pr. måned</span></div>
+        <button class="btn btn-p">Tilføj til abonnement</button>
+      </div>
+    </div>
+
+    <!-- Udlandspriser -->
+    <div class="sub-s" id="s-udland" hidden>
+      <div class="card">
+        <label class="f" style="margin-top:0">Hvor er du?</label>
+        <select id="fra"><option>Albanien</option><option>Spanien</option><option>USA</option></select>
+        <label class="f">Hvem ringer eller skriver du til?</label>
+        <select id="til"><option>Ecuador</option><option>Danmark</option><option>Spanien</option></select>
+      </div>
+      <div id="udland-out"></div>
+    </div>
+  </section>
+
+  <!-- BETALING -->
+  <section class="screen" id="m-betaling">
+    <h1>Betaling</h1>
+    <div class="card">
+      <div class="row"><div><div class="muted">Betalingsform</div><b>Betalingsservice</b></div><button class="btn btn-s" style="width:auto;margin:0;padding:8px 14px">Skift</button></div>
+    </div>
+    <div class="card">
+      <div class="row"><b style="font-size:18px">December 2026</b><span class="chip c-ok">Betalt 1. dec.</span></div>
+      <div class="row" style="margin-top:6px"><span class="sub">5 abonnementer</span><span class="big">300,00 kr.</span></div>
+      <button class="btn btn-s" id="paytoggle">Vis betalinger</button>
+      <div id="paylist" hidden style="margin-top:10px">
+        <div class="pay"><div><b>Mads</b><div class="muted">12 34 56 78 · Abonnement dec.</div></div><span>50,00 kr.</span><button class="dl">Kvittering</button></div>
+        <div class="pay"><div><b>Sofie</b><div class="muted">23 45 67 89 · Abonnement dec.</div></div><span>50,00 kr.</span><button class="dl">Kvittering</button></div>
+        <div class="pay"><div><b>Emil</b><div class="muted">34 56 78 90 · Abonnement dec.</div></div><span>50,00 kr.</span><button class="dl">Kvittering</button></div>
+        <div class="pay"><div><b>Datakort</b><div class="muted">45 67 89 01 · Abonnement dec.</div></div><span>100,00 kr.</span><button class="dl">Kvittering</button></div>
+        <div class="pay"><div><b>Ida</b><div class="muted">56 78 90 12 · Abonnement dec.</div></div><span>50,00 kr.</span><button class="dl">Kvittering</button></div>
+      </div>
+      <button class="btn" disabled>Forbrugsopgørelse – klar 3. januar 2027</button>
+    </div>
+    <div class="card">
+      <div class="row"><b style="font-size:18px">November 2026</b><span class="chip c-ok">Betalt 1. nov.</span></div>
+      <div class="row" style="margin-top:6px"><span class="sub">5 abonnementer</span><span class="big">300,00 kr.</span></div>
+      <button class="btn btn-s">Hent forbrugsopgørelse (PDF)</button>
+    </div>
+  </section>
+
+  <!-- PROFIL -->
+  <section class="screen" id="m-profil">
+    <h1>Profil</h1>
+    <div class="card">
+      <div class="muted">Navn og adresse</div>
+      <div style="font-weight:700;font-size:17px">Mads Jensen</div>
+      <div>Eksempelvej 1, 8000 Aarhus C</div>
+      <div class="muted" style="margin-top:6px">🔒 Hentes automatisk fra CPR-registeret. Flytter du, opdateres adressen af sig selv.</div>
+    </div>
+    <div class="card">
+      <div class="muted">Email</div>
+      <div style="font-weight:700">mads@eksempel.dk</div>
+      <div class="muted">Bruges til login og kvitteringer</div>
+      <button class="btn btn-s" data-sheet="sh-email">Rediger email</button>
+    </div>
+    <div class="card">
+      <div class="muted">Kontaktnummer</div>
+      <div style="font-weight:700">+45 12 34 56 78</div>
+      <button class="btn btn-s" data-sheet="sh-tlf">Rediger kontaktnummer</button>
+    </div>
+    <h2>Sikkerhed</h2>
+    <div class="card">
+      <div class="row"><div><b>Adgangskode</b><div class="muted">Sidst ændret for 4 måneder siden</div></div></div>
+      <button class="btn btn-s" data-sheet="sh-kode">Skift adgangskode</button>
+      <div class="row" style="margin-top:16px"><div><b>Totrinsbekræftelse</b><div class="muted">Kode via SMS eller MitID ved login</div></div>
+        <label class="sw"><input type="checkbox"><span></span></label></div>
+    </div>
+    <h2>Markedsføring</h2>
+    <div class="card">
+      <div class="row"><div><b>Nyheder og tilbud</b><div class="muted">Via email, telefon og SMS</div></div>
+        <div class="row" style="gap:8px"><span class="state" id="nl-state">Til</span><label class="sw"><input type="checkbox" id="nl" checked><span></span></label></div></div>
+      <details><summary>Hvad siger jeg ja til?</summary><p>Unotel må kontakte dig med nyheder, gode råd og tilbud om bredbånd og telefoni og bruge dit forbrug til at målrette tilbud. Du kan altid slå det fra her. <a href="#">Læs persondatameddelelsen</a>.</p></details>
+    </div>
+  </section>
+
+  <div class="feedback">
+    <h3>Hvad synes du om selvbetjeningen?</h3>
+    <div class="sub">Det tager 30 sekunder.</div>
+    <button class="btn btn-s" data-sheet="sh-feedback">Giv feedback</button>
+  </div>
+  <div style="padding:20px 16px 28px;font-size:13px;color:var(--ink2)">
+    <b style="color:var(--brand)">UNOTEL</b><br>Postboks 201, 8310 Tranbjerg<br>Tlf. 70 25 50 80 · kundeservice@unotel.dk
+  </div>
+  <p class="note">Prototype med demodata. Ikke en rigtig kundekonto.</p>
+</div></div>
+
+<!-- ===================== SHEETS ===================== -->
+<div class="sheet" id="sh-spaer"><div class="in"><button class="x" data-close>×</button>
+  <h3>Spær SIM-kort</h3><p class="sub">Har du mistet mobilen? Spær SIM-kortet, så ingen kan bruge dit abonnement.</p>
+  <div class="radio sel" data-radio="sp"><div><b>Spær og bestil nyt SIM</b><div class="muted">eSIM gratis med det samme · fysisk SIM 99,00 kr.</div></div><span>◉</span></div>
+  <div class="radio" data-radio="sp"><div><b>Spær midlertidigt</b><div class="muted">Fundet mobilen igen? Kontakt kundeservice for at genåbne.</div></div><span>○</span></div>
+  <button class="btn btn-p">Spær SIM-kort</button><button class="btn btn-s" data-close>Annuller</button>
+</div></div>
+
+<div class="sheet" id="sh-skiftsim"><div class="in"><button class="x" data-close>×</button>
+  <h3>Skift SIM-kort</h3><p class="sub">Nuværende: <b>Fysisk SIM</b></p>
+  <label class="f">Skift til</label>
+  <div class="radio sel" data-radio="sim"><div><b>eSIM</b> <span class="chip c-ok">Anbefalet</span><div class="muted">Klar på få minutter</div></div><b>Gratis</b></div>
+  <div class="radio" data-radio="sim"><div><b>Nyt fysisk SIM</b><div class="muted">Sendes med posten, 2–4 hverdage</div></div><b>99,00 kr.</b></div>
+  <button class="btn btn-p">Bekræft skift</button>
+</div></div>
+
+<div class="sheet" id="sh-skiftabon"><div class="in"><button class="x" data-close>×</button>
+  <h3>Skift abonnement</h3><p class="sub">Her vises de abonnementer, du kan skifte til, med pris og ikrafttrædelse.</p>
+  <button class="btn btn-s" data-close>Luk</button></div></div>
+
+<div class="sheet" id="sh-tlfbog"><div class="in"><button class="x" data-close>×</button>
+  <h3>Visning på 118 og i telefonbøger</h3>
+  <div class="radio" data-radio="tb"><div><b>Offentlig</b><div class="muted">Nummer, navn og adresse vises</div></div><span>○</span></div>
+  <div class="radio" data-radio="tb"><div><b>Hemmeligt nummer</b><div class="muted">Adressen vises, nummeret gør ikke</div></div><span>○</span></div>
+  <div class="radio" data-radio="tb"><div><b>Hemmelig adresse</b><div class="muted">Nummeret vises, adressen gør ikke</div></div><span>○</span></div>
+  <div class="radio sel" data-radio="tb"><div><b>Hemmeligt nummer og adresse</b><div class="muted">Intet vises</div></div><span>◉</span></div>
+  <button class="btn btn-p">Gem</button></div></div>
+
+<div class="sheet" id="sh-spec"><div class="in"><button class="x" data-close>×</button>
+  <h3>Opkald · december 2026</h3>
+  <table class="pr" style="margin-top:10px">
+    <tr><td>Til mobilnumre</td><td>1 t 19 min 17 s · 0,00 kr.</td></tr>
+    <tr><td>Til fastnetnumre</td><td>0 min · 0,00 kr.</td></tr>
+    <tr><td><b>I alt</b></td><td>0,00 kr.</td></tr>
+  </table>
+  <p class="muted">Fri tale i Danmark. Der betales kun for opkald til udlandet og særnumre.</p></div></div>
+
+<div class="sheet" id="sh-email"><div class="in"><button class="x" data-close>×</button>
+  <h3>Rediger email</h3>
+  <label class="f">Nuværende</label><div>mads@eksempel.dk</div>
+  <label class="f">Ny email</label><input type="email" placeholder="navn@domæne.dk">
+  <p class="muted">Vi sender et link til den nye adresse. Ændringen gælder også dit login.</p>
+  <button class="btn btn-p">Send bekræftelse</button></div></div>
+
+<div class="sheet" id="sh-tlf"><div class="in"><button class="x" data-close>×</button>
+  <h3>Rediger kontaktnummer</h3>
+  <label class="f">Nuværende</label><div>+45 12 34 56 78</div>
+  <label class="f">Nyt nummer</label><input type="tel" placeholder="+45 12 34 56 78">
+  <button class="btn btn-p">Gem</button></div></div>
+
+<div class="sheet" id="sh-kode"><div class="in"><button class="x" data-close>×</button>
+  <h3>Skift adgangskode</h3>
+  <label class="f">Nuværende adgangskode</label><input type="password">
+  <label class="f">Ny adgangskode</label><input type="password" id="pw">
+  <p class="muted" id="pwhint">Mindst 12 tegn. En sætning er nemmest at huske, f.eks. "Kaffe-på-Strøget-om-morgenen".</p>
+  <button class="btn btn-p">Gem ny adgangskode</button></div></div>
+
+<div class="sheet" id="sh-feedback"><div class="in"><button class="x" data-close>×</button>
+  <h3>Hvor tilfreds er du med selvbetjeningen?</h3>
+  <div style="display:flex;gap:4px;margin:14px 0 4px;flex-wrap:wrap">
+    <script>for(let i=1;i<=10;i++)document.write('<button class="dl" style="flex:1;min-width:28px;padding:8px 0;border:1px solid #cfccc8;border-radius:8px;background:#fff">'+i+'</button>')</script>
+  </div>
+  <div class="row muted"><span>Meget utilfreds</span><span>Meget tilfreds</span></div>
+  <label class="f">Hvorfor? (valgfrit)</label><textarea style="width:100%;min-height:80px;border:1.5px solid #cfccc8;border-radius:12px;padding:10px;font:inherit"></textarea>
+  <button class="btn btn-p">Send</button></div></div>
+
+<script>
+// Main nav
+document.querySelectorAll('[data-main]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-main]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='m-'+b.dataset.main));
+});
+// Sub nav
+function showSub(k){
+  document.querySelectorAll('[data-sub]').forEach(x=>x.classList.toggle('on',x.dataset.sub===k));
+  document.querySelectorAll('.sub-s').forEach(s=>s.hidden=s.id!=='s-'+k);
+}
+document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>showSub(b.dataset.sub));
+// Sheets
+document.querySelectorAll('[data-sheet]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();document.getElementById(b.dataset.sheet).classList.add('on')}));
+document.querySelectorAll('.sheet').forEach(s=>{s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-close'))s.classList.remove('on')})});
+document.querySelectorAll('[data-radio]').forEach(r=>r.onclick=()=>{
+  document.querySelectorAll('[data-radio="'+r.dataset.radio+'"]').forEach(x=>{x.classList.toggle('sel',x===r);const s=x.querySelector('span:last-child');if(s&&/[○◉]/.test(s.textContent))s.textContent=x===r?'◉':'○'});
+});
+// Services
+const spaer=[
+ ['dataudland','Dataspærring i udlandet','Blokerer mobildata uden for EU/EØS, så du undgår dyre regninger. Gratis.',false],
+ ['satellit','Spærring af satellitdata','Blokerer forbindelse til satellitnet på færger og fly, hvor data er meget dyrt. Gratis.',true],
+ ['indhold','Spærring af betalings-SMS','Blokerer køb via mobilregningen, f.eks. spil, konkurrencer og togbilletter. Gratis.',false],
+ ['saldo','Saldokontrol','Spærrer udgående trafik, når saldoen når 0 kr. Opkald til 112 virker altid. Gratis.',false]];
+const tjen=[
+ ['tlfsvar','Telefonsvarer','Tager dine opkald, når du ikke kan. Ring 51 10 01 16 for at aflytte. Gratis.',true],
+ ['udltlf','Opkald til og i udlandet','Ring til udenlandske numre og brug mobilen i udlandet. Se priser under Udlandspriser. Gratis at have slået til.',true],
+ ['skjul','Skjul mit nummer','Dem, du ringer til, kan ikke se dit nummer. Gælder ikke SMS. Gratis.',false]];
+function render(el,list){
+  el.innerHTML=list.map(([id,t,d,on])=>`<div class="svc"><div class="row"><span class="t">${t}</span>
+   <div class="row" style="gap:8px"><span class="state" id="st-${id}">${on?'Til':'Fra'}</span>
+   <label class="sw"><input type="checkbox" data-svc="${id}" ${on?'checked':''}><span></span></label></div></div>
+   <details><summary>Hvad gør den?</summary><p>${d}</p></details></div>`).join('');
+}
+render(document.getElementById('spaer-list'),spaer);
+render(document.getElementById('tjen-list'),tjen);
+document.addEventListener('change',e=>{
+  const s=e.target.dataset.svc;
+  if(s){document.getElementById('st-'+s).textContent=e.target.checked?'Til':'Fra';
+    if(s==='dataudland'){document.querySelector('#s-overblik .alert').hidden=e.target.checked;renderUd()}}
+  if(e.target.id==='nl')document.getElementById('nl-state').textContent=e.target.checked?'Til':'Fra';
+});
+document.querySelector('[data-goto="spaerring"]').onclick=e=>{e.preventDefault();document.getElementById('spaerring').scrollIntoView({behavior:'smooth'})};
+// Payments
+const pt=document.getElementById('paytoggle');
+pt.onclick=()=>{const l=document.getElementById('paylist');l.hidden=!l.hidden;pt.textContent=l.hidden?'Vis betalinger':'Skjul betalinger'};
+// Udlandspriser
+const zones={Albanien:{eu:false,in:{opk:4.00,sms:0.00,mms:7.00,data:90.00}},Spanien:{eu:true},USA:{eu:false,in:{opk:6.00,sms:0.00,mms:7.00,data:45.00}}};
+const ud={Ecuador:{opk:24.00,sms:2.50,mms:7.00},Danmark:{opk:8.00,sms:2.50,mms:7.00},Spanien:{opk:8.00,sms:2.50,mms:7.00}};
+const kr=n=>n.toLocaleString('da-DK',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr.';
+function renderUd(){
+  const f=document.getElementById('fra').value,t=document.getElementById('til').value,z=zones[f],o=document.getElementById('udland-out');
+  const spOn=document.querySelector('[data-svc="dataudland"]').checked;
+  if(z.eu){o.innerHTML=`<div class="alert a-info">✓ <b>${f} er i EU/EØS.</b> Du bruger mobilen som hjemme. Data trækkes fra dine 20 GB i EU/EØS.</div>`;return}
+  const p=ud[t],gb=z.in.data*1024;
+  o.innerHTML=`<div class="alert a-risk"><b>${f} er uden for EU/EØS</b> og ikke inkluderet i dit abonnement.</div>
+  <div class="card"><b>Når du kontakter ${t} fra ${f}</b><table class="pr" style="margin-top:6px">
+   <tr><td>Opkald</td><td>${kr(p.opk)}/min.</td></tr><tr><td>SMS</td><td>${kr(p.sms)}/stk.</td></tr><tr><td>MMS</td><td>${kr(p.mms)}/stk.</td></tr></table></div>
+  <div class="card"><b>Når du er i ${f}</b><table class="pr" style="margin-top:6px">
+   <tr><td>Modtag opkald</td><td>${kr(z.in.opk)}/min.</td></tr><tr><td>Modtag SMS</td><td>${z.in.sms?kr(z.in.sms)+'/stk.':'Gratis'}</td></tr>
+   <tr><td>Modtag MMS</td><td>${kr(z.in.mms)}/stk.</td></tr><tr><td>Data</td><td>${kr(z.in.data)}/MB</td></tr></table>
+   <div class="alert a-warn" style="margin:12px 0 0">⚠ ${kr(z.in.data)}/MB svarer til ca. <b>${gb.toLocaleString('da-DK')} kr. pr. GB</b>. Én times video kan koste flere tusinde kroner.
+   ${spOn?'<br>✓ Din dataspærring er slået til.':'<br><a href="#" id="ud-sp">Slå dataspærring i udlandet til</a>'}</div>
+   <button class="btn btn-s">Se betingelser for ${f}</button></div>`;
+  const a=document.getElementById('ud-sp');
+  if(a)a.onclick=e=>{e.preventDefault();const c=document.querySelector('[data-svc="dataudland"]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))};
+}
+document.getElementById('fra').onchange=renderUd;document.getElementById('til').onchange=renderUd;renderUd();
+// Password hint
+document.getElementById('pw').oninput=e=>{const n=e.target.value.length;document.getElementById('pwhint').textContent=n>=12?'✓ God længde':'Mindst 12 tegn ('+n+'/12). En sætning er nemmest at huske.'};
+
+</script>
+</body>
+</html>
