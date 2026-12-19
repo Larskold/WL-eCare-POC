@@ -1,4 +1,4 @@
-// Opdigtede testdata – samme datasæt som prototype v2 i roden af repoet.
+// Opdigtede testdata – samme datasæt som prototype v2 i /v2/.
 // Udskift senere med kald til de rigtige API'er (se README).
 
 (() => {
