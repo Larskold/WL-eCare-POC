@@ -12,7 +12,7 @@
     {
       names: {}, planOf: {}, addons: {}, svc: {}, pb: {}, sim: {}, blocked: {},
       payMethod: D.paymentMethod, email: D.customer.email, phone: D.customer.phone,
-      twofa: false, marketing: true, notify: true, installHidden: false,
+      twofa: false, marketing: true, notify: true, installHidden: false, loggedIn: false,
     },
     JSON.parse(localStorage.getItem(STORE) || "{}")
   );
@@ -672,7 +672,83 @@
         };
       }, { action: "Gem" });
     $("#reset").onclick = () => { localStorage.removeItem(STORE); location.hash = "#/abonnementer"; location.reload(); };
-    $("#logout").onclick = () => toast("Log ud (demo)");
+    $("#logout").onclick = () => { state.loggedIn = false; save(); location.hash = "#/login"; };
+  }
+
+  // ---------- Login (dummy) ----------
+  // Felterne læses aldrig. Login sender bare videre til appen.
+  const eye = (off) => off
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+  function loginFooter() {
+    const c = D.company;
+    return `
+      <footer class="login-foot">
+        <div class="login-logo small">${icon("signal")}<span>${esc(c.name)}</span></div>
+        <p>${esc(c.address)}<br>Tlf.: ${esc(c.phone)}<br>E-mail: ${esc(c.email)}</p>
+        <h3>Åbningstider</h3>
+        <p>Mandag–torsdag: 9:00–16:00<br>Fredag: 9:00–15:00<br>Weekend og helligdage: Lukket</p>
+        <h3>Kundeservice</h3>
+        <p><a href="#/login" data-demo>Kontakt</a><br><a href="#/login" data-demo>Produkter og priser</a><br><a href="#/login" data-demo>Betingelser</a></p>
+        <h3>Hjælp</h3>
+        <p><a href="#/login" data-demo>Spørgsmål og svar</a><br><a href="#/login" data-demo>Dækning</a></p>
+        <p class="demo-banner">Demo – ingen rigtig login. Der gemmes eller sendes intet.</p>
+      </footer>`;
+  }
+
+  function finishLogin() {
+    state.loggedIn = true; save();
+    location.hash = "#/abonnementer";
+  }
+
+  function screenLogin(mode) {
+    setNav({ title: "" });
+    view.innerHTML = mode === "kode" ? `
+      <div class="login">
+        <button class="login-back" id="lg-back">${icon("back")}<span>Tilbage</span></button>
+        <div class="login-logo">${icon("signal")}<span>eCare</span></div>
+        <h1 class="login-title">Login</h1>
+        <p class="login-sub">Velkommen til din selvbetjening</p>
+        <form id="lg-form" autocomplete="off" novalidate>
+          <input class="login-input" type="text" placeholder="Brugernavn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Brugernavn">
+          <div class="login-pw">
+            <input class="login-input" id="lg-pw" type="password" placeholder="Adgangskode" autocomplete="off" aria-label="Adgangskode">
+            <button type="button" id="lg-eye" aria-label="Vis adgangskode">${eye(true)}</button>
+          </div>
+          <a href="#/login/kode" class="login-link" id="lg-forgot">Bestil ny adgangskode</a>
+          <button class="btn login-btn" type="submit" id="lg-submit">Login</button>
+          <p class="login-hint">Demo: skriv hvad som helst – eller ingenting.</p>
+        </form>
+      </div>${loginFooter()}` : `
+      <div class="login">
+        <div class="login-logo">${icon("signal")}<span>eCare</span></div>
+        <h1 class="login-title">Login</h1>
+        <p class="login-sub">Velkommen til din selvbetjening</p>
+        <button class="login-option" id="lg-mitid"><span class="mitid-mark">${icon("person")}</span><span>Login med MitID</span></button>
+        <a class="login-option" href="#/login/kode">Login med brugernavn og adgangskode</a>
+      </div>${loginFooter()}`;
+
+    $$("[data-demo]", view).forEach((a) => (a.onclick = (e) => { e.preventDefault(); toast("Ikke en del af demoen"); }));
+    if (mode === "kode") {
+      $("#lg-back").onclick = () => (location.hash = "#/login");
+      const pw = $("#lg-pw");
+      $("#lg-eye").onclick = () => { const show = pw.type === "password"; pw.type = show ? "text" : "password"; $("#lg-eye").innerHTML = eye(!show); };
+      $("#lg-forgot").onclick = (e) => { e.preventDefault(); toast("Link til ny adgangskode (demo)"); };
+      $("#lg-form").onsubmit = (e) => {
+        e.preventDefault();
+        $$("input", view).forEach((i) => (i.value = "")); // intet gemmes
+        const b = $("#lg-submit"); b.disabled = true; b.innerHTML = '<span class="spinner light"></span>';
+        setTimeout(finishLogin, 700);
+      };
+    } else {
+      $("#lg-mitid").onclick = (e) => {
+        const b = e.currentTarget;
+        if (b.dataset.busy) return;
+        b.dataset.busy = 1; b.innerHTML = '<span class="spinner"></span>';
+        setTimeout(finishLogin, 1500);
+      };
+    }
   }
 
   // ---------- Router ----------
@@ -680,6 +756,9 @@
   function render() {
     const parts = (location.hash || "#/abonnementer").slice(2).split("/");
     const route = parts[0];
+    if (!state.loggedIn && route !== "login") { history.replaceState(null, "", "#/login"); return render(); }
+    if (state.loggedIn && route === "login") { history.replaceState(null, "", "#/abonnementer"); return render(); }
+    document.body.classList.toggle("logged-out", route === "login");
     const depth = route === "abonnement" ? 1 : 0;
     const key = parts.slice(0, 2).join("/");
     view.classList.toggle("push", depth > lastDepth);
@@ -690,7 +769,8 @@
     const tabKey = route === "abonnement" ? "abonnementer" : route;
     $$(".tabbar a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tabKey));
 
-    if (route === "abonnement") screenSubscription(parts[1], parts[2]);
+    if (route === "login") screenLogin(parts[1]);
+    else if (route === "abonnement") screenSubscription(parts[1], parts[2]);
     else if (route === "betaling") screenPayments();
     else if (route === "hjaelp") screenHelp();
     else if (route === "profil") screenProfile();

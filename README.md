@@ -17,6 +17,7 @@ eCare-appen er en web-app (PWA), der kan lægges på iPhonens hjemmeskærm og f�
 
 Samme sider og demodata som prototype v2 i `/v2/` – bare i iOS-stil.
 
+- **Login (dummy):** "Login med MitID" eller brugernavn og adgangskode. Begge sender bare videre. Felterne læses og gemmes ikke. "Log ud" under Profil fører tilbage hertil.
 - **Abonnementer:** 5 abonnementer med status, nummer og pris.
 - **Abonnement → Overblik:** Advarsel om dataspærring, det er inkluderet, skift abonnement, SIM-kort (PIN/PUK, skift til eSIM, spær SIM), spærringer, tjenester, telefonbog og 118.
 - **Abonnement → Forbrug:** Periode, samlet beløb, data i DK, EU/EØS og uden for EU/EØS, tale og beskeder, specifikation.
