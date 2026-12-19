@@ -1,15 +1,20 @@
-/* iOS-inspireret stil. Skift brandfarven i --accent. */
+/* iOS-inspireret stil. Skift brandfarven i --accent og --btn.
+   Farverne er valgt, så tekst har mindst 4,5:1 i kontrast (WCAG AA). */
 :root {
-  --accent: #007aff;
+  --accent: #0062cc;
+  --btn: #0062cc;
+  --green-text: #146c2e;
+  --seg-bg: #e3e3e9;
+  --tab-off: #6e6e73;
   --bg: #f2f2f7;
   --card: #ffffff;
   --text: #000000;
-  --text2: #3c3c4399;
+  --text2: #6c6c70;
   --sep: #3c3c4329;
   --fill: #7878801f;
   --green: #34c759;
   --green-bg: #34c75926;
-  --red: #ff3b30;
+  --red: #d70015;
   --gray-bg: #8e8e9326;
   --bar-bg: rgba(249, 249, 249, 0.85);
   --radius: 12px;
@@ -19,6 +24,10 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --accent: #0a84ff;
+    --btn: #0071e3;
+    --green-text: #30d158;
+    --seg-bg: #2b2b2e;
+    --tab-off: #8e8e93;
     --bg: #000000;
     --card: #1c1c1e;
     --text: #ffffff;
@@ -72,7 +81,7 @@ svg { display: block; }
 .nav-back { grid-column: 1; } .nav-title { grid-column: 2; } .nav-right { grid-column: 3; justify-self: end; }
 .avatar {
   width: 32px; height: 32px; border-radius: 50%;
-  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+  background: var(--btn); color: #fff; font-size: 13px; font-weight: 600;
   display: grid; place-items: center;
 }
 
@@ -102,14 +111,14 @@ a.card:active, button.card:active { opacity: .6; }
 .chev { color: #c4c4c7; width: 14px; height: 14px; flex: none; }
 .plan { font-size: 15px; color: var(--text2); }
 .owner { font-size: 22px; font-weight: 700; margin: 2px 0 12px; display: flex; align-items: center; gap: 8px; }
-.owner button { color: var(--accent); }
+.owner button { color: var(--accent); padding: 12px; margin: -12px; }
 .owner button svg { width: 20px; height: 20px; }
 .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kv dt { font-size: 13px; color: var(--text2); }
 .kv dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
-.pill.green { background: var(--green-bg); color: var(--green); }
+.pill.green { background: var(--green-bg); color: var(--green-text); }
 .pill.gray { background: var(--gray-bg); color: var(--text2); }
 
 /* Grupperet liste (Indstillinger-stil) */
@@ -134,10 +143,11 @@ a.card:active, button.card:active { opacity: .6; }
 /* Segmentkontrol */
 .segmented {
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  background: var(--fill); border-radius: 9px; padding: 2px; margin: 4px 0 16px;
+  background: var(--seg-bg); border-radius: 9px; padding: 2px; margin: 4px 0 16px;
+  box-shadow: 0 0 0 8px var(--bg); /* fast baggrund, så indhold ikke skinner igennem */
   position: sticky; top: calc(52px + var(--safe-top)); z-index: 5;
 }
-.segmented a { text-align: center; font-size: 13px; font-weight: 500; padding: 6px 2px; border-radius: 7px; }
+.segmented a { text-align: center; font-size: 13px; font-weight: 500; padding: 8px 2px; border-radius: 7px; }
 .segmented a.on { background: var(--card); font-weight: 600; box-shadow: 0 3px 8px #0000001f, 0 3px 1px #0000000a; }
 
 /* Forbrug */
@@ -161,7 +171,7 @@ select.ios {
 /* Knapper */
 .btn {
   display: block; width: 100%; text-align: center;
-  background: var(--accent); color: #fff; font-weight: 600;
+  background: var(--btn); color: #fff; font-weight: 600;
   padding: 14px; border-radius: 12px; margin-top: 12px;
 }
 .btn.secondary { background: var(--fill); color: var(--accent); }
@@ -186,7 +196,7 @@ select.ios {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-top: 0.5px solid var(--sep);
 }
-.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; color: #999; }
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--tab-off); }
 .tabbar a svg { width: 26px; height: 26px; }
 .tabbar a.on { color: var(--accent); }
 
@@ -250,7 +260,7 @@ details p { margin: 0 0 14px; color: var(--text2); font-size: 15px; }
   font-size: 15px;
 }
 .install svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
-.install button { margin-left: auto; color: var(--text2); }
+.install button { margin: -12px -12px -12px auto; padding: 12px; color: var(--text2); }
 .demo-banner { text-align: center; font-size: 12px; color: var(--text2); margin: 24px 0 0; }
 
 /* ---------- Tilføjet: v2-funktioner ---------- */
@@ -272,7 +282,7 @@ button.link.small { font-size: 15px; }
 .alert a { color: var(--accent); font-weight: 600; }
 .alert.warn { background: var(--warn-bg); } .alert.warn svg { color: var(--orange); }
 .alert.risk { background: var(--risk-bg); } .alert.risk svg { color: var(--red); }
-.alert.ok { background: var(--ok-bg); } .alert.ok svg { color: var(--green); }
+.alert.ok { background: var(--ok-bg); } .alert.ok svg { color: var(--green-text); }
 
 .list.toggles > label { align-items: flex-start; }
 .list.toggles > label + label::before { left: 16px; }
@@ -296,12 +306,18 @@ button.link.small { font-size: 15px; }
   background: var(--card); color: var(--text);
 }
 .sheet textarea { resize: vertical; min-height: 96px; }
-#pwhint.ok { color: var(--green); }
+#pwhint.ok { color: var(--green-text); }
 .scores { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
 .scores button { background: var(--card); border-radius: 8px; padding: 10px 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.scores button.on { background: var(--accent); color: #fff; }
+.scores button.on { background: var(--btn); color: #fff; }
 
 .feedback { margin-top: 24px; }
+
+/* Kompakt header på abonnementssiden */
+.sub-head { padding: 12px 16px; }
+.sub-head .owner { margin: 0; font-size: 20px; }
+.sub-meta { font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sub-head .sub { margin-top: 2px; }
 svg.inline { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
 
 details.inline-help { background: none; padding: 0 16px; margin: -4px 0 0; }

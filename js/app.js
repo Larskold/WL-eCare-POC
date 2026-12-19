@@ -184,6 +184,20 @@
     return link ? `<a class="card" href="#/abonnement/${s.id}/overblik">${inner}</a>` : `<div class="card">${inner}</div>`;
   }
 
+  // Kompakt header på selve abonnementssiden (fylder ca. halvt så meget)
+  function subHeader(s) {
+    const blocked = state.blocked[s.id];
+    return `
+      <div class="card sub-head">
+        <div class="card-row">
+          <div class="owner">${esc(userName(s))}<button id="rename" aria-label="Omdøb">${icon("pencil")}</button></div>
+          <span class="pill ${blocked ? "red" : "green"}">${blocked ? "Spærret" : esc(s.status)}</span>
+        </div>
+        <div class="sub-meta"><b>${esc(s.number)}</b> · ${kr(planPrice(s))}/md.</div>
+        <div class="sub">${esc(planName(s))}</div>
+      </div>`;
+  }
+
   function screenSubscriptions() {
     setNav({ title: "Abonnementer" });
     const total = D.subscriptions.reduce((a, s) => a + planPrice(s), 0);
@@ -206,13 +220,14 @@
   function screenSubscription(id, tab = "overblik") {
     const s = sub(id);
     if (!s) return (location.hash = "#/abonnementer");
+    if (tab === "indstillinger") return screenSettings(s);
     if (!TABS.some(([k]) => k === tab)) tab = "overblik";
-    setNav({ title: userName(s), back: { label: "Abonnementer", href: "#/abonnementer" } });
+    setNav({ title: userName(s), back: { label: "Tilbage", href: "#/abonnementer" } });
     const seg = `<div class="segmented" role="tablist">${TABS.map(
       ([k, l]) => `<a role="tab" href="#/abonnement/${id}/${k}" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}">${l}</a>`
     ).join("")}</div>`;
     const body = { overblik: tabOverview, forbrug: tabUsage, tilkob: tabAddons, udland: tabRoaming }[tab](s);
-    view.innerHTML = subCard(s, false) + seg + body;
+    view.innerHTML = subHeader(s) + seg + body;
     $("#rename").onclick = () => renameSheet(s);
     ({ overblik: wireOverview, forbrug: wireUsage, tilkob: wireAddons, udland: wireRoaming })[tab](s);
   }
@@ -242,17 +257,34 @@
         <button id="sim-block"><span class="ico" style="background:var(--red)">${icon("lock")}</span><span class="grow danger">Spær SIM-kort</span>${chev}</button>
       </div>
 
-      <div class="caption" id="spaerringer">Spærringer</div>
-      <div class="list toggles">${D.blocks.map((x) => toggleRow(s, x)).join("")}</div>
-
-      <div class="caption">Tjenester</div>
-      <div class="list toggles">${D.services.map((x) => toggleRow(s, x)).join("")}</div>
-
-      <div class="caption">Telefonbog og 118</div>
+      <div class="caption">Spærringer og tjenester</div>
       <div class="list">
+        <a href="#/abonnement/${s.id}/indstillinger"><span class="ico" style="background:var(--red)">${icon("shield")}</span>
+          <span class="grow">Spærringer</span><span class="val">${countOn(s, D.blocks)} af ${D.blocks.length} slået til</span>${chev}</a>
+        <a href="#/abonnement/${s.id}/indstillinger"><span class="ico" style="background:var(--green)">${icon("phone")}</span>
+          <span class="grow">Tjenester</span><span class="val">${countOn(s, D.services)} af ${D.services.length} slået til</span>${chev}</a>
         <button id="phonebook"><span class="ico" style="background:#ff9500">${icon("book")}</span>
-          <span class="grow">${esc(pb.title)}<div class="sub">${esc(pb.sub)}</div></span>${chev}</button>
+          <span class="grow">Telefonbog og 118</span><span class="val">${esc(pb.title)}</span>${chev}</button>
       </div>`;
+  }
+
+  const countOn = (s, list) => list.filter((x) => svcOn(s, x.id)).length;
+
+  // ----- Underside: Spærringer og tjenester -----
+  function screenSettings(s) {
+    setNav({ title: "Spærringer og tjenester", back: { label: "Tilbage", href: `#/abonnement/${s.id}/overblik` } });
+    view.innerHTML = `
+      <h1 class="large-title" style="font-size:28px">Spærringer og tjenester</h1>
+      <p class="footnote" style="margin:-6px 0 4px">${esc(userName(s))} · ${esc(s.number)}</p>
+      <div class="caption">Spærringer</div>
+      <div class="list toggles">${D.blocks.map((x) => toggleRow(s, x)).join("")}</div>
+      <div class="caption">Tjenester</div>
+      <div class="list toggles">${D.services.map((x) => toggleRow(s, x)).join("")}</div>`;
+    scrollTo(0, 0);
+    $$("[data-svc]", view).forEach((c) => (c.onchange = () => {
+      setSvc(s, c.dataset.svc, c.checked);
+      toast(`${[...D.blocks, ...D.services].find((x) => x.id === c.dataset.svc).title} er slået ${c.checked ? "til" : "fra"}`);
+    }));
   }
 
   function wireOverview(s) {
@@ -261,10 +293,6 @@
     const ub = $("#unblock");
     if (ub) ub.onclick = (e) => { e.preventDefault(); delete state.blocked[s.id]; save(); render(); toast("Spærring ophævet"); };
     $("#change-plan").onclick = () => planSheet(s);
-    $$("[data-svc]", view).forEach((c) => (c.onchange = () => {
-      setSvc(s, c.dataset.svc, c.checked);
-      if (c.dataset.svc === "dataudland") render();
-    }));
     $("#sim-codes").onclick = () => sheet("PIN, PUK og SIM-kortnummer", `
       <div class="list plain">
         <div><span class="grow">PIN</span><span class="val mono">••••</span></div>
@@ -759,7 +787,7 @@
     if (!state.loggedIn && route !== "login") { history.replaceState(null, "", "#/login"); return render(); }
     if (state.loggedIn && route === "login") { history.replaceState(null, "", "#/abonnementer"); return render(); }
     document.body.classList.toggle("logged-out", route === "login");
-    const depth = route === "abonnement" ? 1 : 0;
+    const depth = route === "abonnement" ? (parts[2] === "indstillinger" ? 2 : 1) : 0;
     const key = parts.slice(0, 2).join("/");
     view.classList.toggle("push", depth > lastDepth);
     if (key !== render.last) scrollTo(0, 0);
