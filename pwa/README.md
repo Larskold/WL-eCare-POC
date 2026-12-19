@@ -6,11 +6,16 @@ Proof of concept på en selvbetjeningsapp til mobilkunder. Den er bygget som en 
 
 ## Skærme
 
-- **Abonnementer:** Liste over abonnementer med status, nummer og pris.
-- **Abonnement:** Fanerne Overblik, Forbrug, Tilkøb og Udland. Her kan du omdøbe abonnementet, skifte abonnement, købe tilkøb og slå udlandspriser op.
-- **Betaling:** Betalinger pr. år og måned, download af faktura (demo) og skift af betalingsform.
-- **Hjælp:** FAQ og kontaktmuligheder.
-- **Profil:** Kontaktoplysninger, notifikationer og nulstilling af demo-data.
+Samme sider og demodata som prototype v2 i roden af repoet – bare i iOS-stil.
+
+- **Abonnementer:** 5 abonnementer med status, nummer og pris.
+- **Abonnement → Overblik:** Advarsel om dataspærring, det er inkluderet, skift abonnement, SIM-kort (PIN/PUK, skift til eSIM, spær SIM), spærringer, tjenester, telefonbog og 118.
+- **Abonnement → Forbrug:** Periode, samlet beløb, data i DK, EU/EØS og uden for EU/EØS, tale og beskeder, specifikation.
+- **Abonnement → Tilkøb:** Dine tilkøb og flere tilkøb (20 GB ekstra, eSIM til ur, datadelingskort).
+- **Abonnement → Udland:** Priser efter land, EU/EØS-tjek, kr. pr. GB-advarsel og genvej til dataspærring.
+- **Betaling:** Betalingsform, måneder med betalinger pr. abonnement, kvitteringer og forbrugsopgørelse.
+- **Hjælp:** FAQ, kontakt og feedback (1–10).
+- **Profil:** Navn og adresse (CPR), email, kontaktnummer, adgangskode, totrinsbekræftelse, notifikationer, markedsføring.
 
 ## Installer på iPhone
 

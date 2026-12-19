@@ -1,5 +1,5 @@
 // Simpel offline-cache. Bump VERSION ved ændringer.
-const VERSION = "ecare-v1";
+const VERSION = "ecare-v2";
 const FILES = ["./", "index.html", "css/app.css", "js/data.js", "js/app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
