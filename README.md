@@ -4,8 +4,8 @@ Proof of concept på en selvbetjeningsapp til mobilkunder.
 
 | Version | Link (GitHub Pages) | Mappe |
 |---|---|---|
-| **eCare-app (PWA)** – kan installeres på iPhone | https://larskold.github.io/wl-ecare-poc/ | roden |
-| Prototype v2 – Unotel-stil | https://larskold.github.io/wl-ecare-poc/v2/ | `/v2/` |
+| **eCare-app (PWA)** – kan installeres på iPhone | https://larskold.github.io/WL-eCare-POC/ | roden |
+| Prototype v2 – Unotel-stil | https://larskold.github.io/WL-eCare-POC/v2/ | `/v2/` |
 
 Begge bruger de samme opdigtede demodata. Ingen rigtige kunder eller API'er.
 
